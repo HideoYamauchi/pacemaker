@@ -292,6 +292,7 @@ dispatch(pcmk_ipc_api_t *api, xmlNode *reply)
         set_nodes_data(&reply_data, msg_data);
 
     } else if (!strcmp(value, CRM_OP_UPDATE_FEATURE_SET)) {
+pcmk__info("#### YAMAUCHI ##### distpatch  CRM_OP_UPDATE_FEATURE_SET");
         reply_data.reply_type = pcmk_controld_replay_update_feature_set;
     } else {
         pcmk__info("Unrecognizable message from controller: unknown command "
@@ -718,10 +719,10 @@ create_hello_message(const char *uuid, const char *client_name,
  * \brief Send a "update feature_set" controller operation
  *
  * \param[in,out] api     Controller connection
- * \param[in]     nodeid  ID of node to get info for (or 0 for local node)
+ * \param[in]     node_name  Name of node whose status is desired (NULL for DC)
  *
  * \return Standard Pacemaker return code
- * \note Event callback will get a reply of type pcmk_controld_reply_info.
+ * \note Event callback will get a reply of type pcmk_controld_replay_update_feature_set.
  */
 int
 pcmk_controld_api_update_feature_set(pcmk_ipc_api_t *api, const char *node_name)

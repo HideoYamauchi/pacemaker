@@ -343,7 +343,6 @@ pcmk_process_exit(pcmkd_child_t * child)
         start_child(child);
     }
 }
-
 static gboolean
 pcmk_shutdown_worker(void *user_data)
 {
@@ -421,6 +420,38 @@ pcmk_shutdown_worker(void *user_data)
     return G_SOURCE_REMOVE;
 }
 
+static void
+pcmk_update_feature_set(void)
+{
+    int rc;
+    pcmk_ipc_api_t *controld_api = NULL;
+    const char *local_node_name = pcmk__cluster_node_name(global_nodeid);
+                    
+    // Create controller IPC object
+    rc = pcmk_new_ipc_api(&controld_api, pcmk_ipc_controld);
+    if (rc != pcmk_rc_ok) {
+        pcmk__err("Could not connect to controller: %s", pcmk_rc_str(rc));
+        return;
+    }
+
+    // Connect to controller
+    rc = pcmk__connect_ipc(controld_api, pcmk_ipc_dispatch_sync, 5);
+    if (rc != pcmk_rc_ok) {
+        pcmk__err("Could not connect to %s: %s", pcmk_ipc_name(controld_api, true), pcmk_rc_str(rc));
+        return;
+    }
+
+    // Request re-registration of the feature-set with controld
+    rc = pcmk_controld_api_update_feature_set(controld_api, local_node_name);
+    if (rc != pcmk_rc_ok) {
+        pcmk_disconnect_ipc(controld_api);
+        pcmk__err("Could not ping controller: %s", pcmk_rc_str(rc));
+        return;
+    }
+
+    pcmk_free_ipc_api(controld_api);
+}
+
 /* TODO once libqb is taught to juggle with IPC end-points carried over as
         bare file descriptor (https://github.com/ClusterLabs/libqb/issues/325)
         it shall hand over these descriptors here if/once they are successfully
@@ -485,31 +516,11 @@ start_child(pcmkd_child_t * child)
                    "for subdaemon %s%s",
                    (long long) child->pid, (long long) uid, user,
                    (long long) gid, name, valgrind_s);
+
         if (pcmk__str_eq(name, PCMK__SERVER_ATTRD, pcmk__str_casei) && child->respawn_count > 0) {
-                    int rc;
-                    pcmk_ipc_api_t *controld_api = NULL;
-                    const char *local_node_name = pcmk__cluster_node_name(global_nodeid);
-                    
-                    // Create controller IPC object
-                    rc = pcmk_new_ipc_api(&controld_api, pcmk_ipc_controld);
-                    if (rc != pcmk_rc_ok) {
-                        pcmk__err("Could not connect to controller: %s", pcmk_rc_str(rc));
-                    }
-
-                    // Connect to controller
-                    rc = pcmk__connect_ipc(controld_api, pcmk_ipc_dispatch_sync, 5);
-                    if (rc != pcmk_rc_ok) {
-                        pcmk__err("Could not connect to %s: %s", pcmk_ipc_name(controld_api, true), pcmk_rc_str(rc));
-                    }
-
-                    // Request re-registration of the feature-set with controld
-                    rc = pcmk_controld_api_update_feature_set(controld_api, local_node_name);
-                    if (rc != pcmk_rc_ok) {
-                        pcmk_disconnect_ipc(controld_api);
-                        pcmk__err("Could not ping controller: %s", pcmk_rc_str(rc));
-                    }
-
-                    pcmk_free_ipc_api(controld_api);
+            // If `attrd` fails and restarts under the `fail_fast` setting, its feature set will be lost; therefore, 
+            // it requests `controld` to re-record that information. 
+            pcmk_update_feature_set();
  	}
 
         return pcmk_rc_ok;
