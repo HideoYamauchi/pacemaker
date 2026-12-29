@@ -427,6 +427,7 @@ pcmk_update_feature_set(void)
     pcmk_ipc_api_t *controld_api = NULL;
     const char *local_node_name = pcmk__cluster_node_name(global_nodeid);
                     
+    pcmk__debug("The feature-set was re-recorded because the attrd process restarted.");
     // Create controller IPC object
     rc = pcmk_new_ipc_api(&controld_api, pcmk_ipc_controld);
     if (rc != pcmk_rc_ok) {
