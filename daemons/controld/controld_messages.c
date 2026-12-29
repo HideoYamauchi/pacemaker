@@ -926,6 +926,37 @@ handle_node_info_request(const xmlNode *msg)
     // Nothing further to do
     return I_NULL;
 }
+/*!
+ * \brief Handle a CRM_OP_UPDATE_FEATURE_SET request
+ *
+ * \param[in] msg  Message XML
+ *
+ * \return Next FSA input
+ */
+static enum crmd_fsa_input
+handle_update_feature_set_request(const xmlNode *msg)
+{
+    xmlNode *reply = NULL;
+    xmlNode *reply_data = NULL;
+
+    // Build reply
+    reply_data = pcmk__xe_create(NULL, PCMK_XE_NODE);
+    pcmk__xe_set(reply_data, PCMK__XA_CRM_SUBSYSTEM, CRM_SYSTEM_CRMD);
+
+    // Rerecord the node's feature set as a transient attribute
+    update_attrd(controld_globals.cluster->priv->node_name,
+                 CRM_ATTR_FEATURE_SET, CRM_FEATURE_SET, false);
+    // Send reply
+    reply = pcmk__new_reply(msg, reply_data);
+    pcmk__xml_free(reply_data);
+    if (reply != NULL) {
+        (void) relay_message(reply, TRUE);
+        pcmk__xml_free(reply);
+    }
+
+    // Nothing further to do
+    return I_NULL;
+}
 
 static void
 verify_feature_set(xmlNode *msg)
@@ -1168,6 +1199,8 @@ handle_request(xmlNode *stored_msg, enum crmd_fsa_cause cause)
     } else if (strcmp(op, PCMK__CONTROLD_CMD_NODES) == 0) {
         return handle_node_list(stored_msg);
 
+    } else if (strcmp(op, CRM_OP_UPDATE_FEATURE_SET) == 0) {
+        return handle_update_feature_set_request(stored_msg);
         /*========== (NOT_DC)-Only Actions ==========*/
     } else if (!AM_I_DC) {
 

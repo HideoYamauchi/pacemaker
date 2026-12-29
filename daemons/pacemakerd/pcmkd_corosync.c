@@ -35,6 +35,7 @@
 
 static corosync_cfg_handle_t cfg_handle = 0;
 static pcmk__main_loop_timer_t *reconnect_timer = NULL;
+uint32_t global_nodeid;
 
 /* =::=::=::= CFG - Shutdown stuff =::=::=::= */
 
@@ -203,6 +204,8 @@ pacemakerd_corosync_connect_cfg(void)
                    QB_XS " rc=%d", pcmk_rc_str(pcmk__corosync2rc(rc)), rc);
         goto bail;
     }
+//YAMAUCHI
+    global_nodeid = nodeid;
     pcmk__debug("Corosync reports local node ID is %" PRIu32, nodeid);
 
 #ifdef HAVE_COROSYNC_CFG_TRACKSTART

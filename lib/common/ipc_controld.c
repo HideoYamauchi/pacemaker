@@ -206,6 +206,7 @@ reply_expected(pcmk_ipc_api_t *api, const xmlNode *request)
                             CRM_OP_PING,
                             CRM_OP_REPROBE,
                             CRM_OP_RM_NODE_CACHE,
+                            CRM_OP_UPDATE_FEATURE_SET,
                             NULL);
 }
 
@@ -290,6 +291,8 @@ dispatch(pcmk_ipc_api_t *api, xmlNode *reply)
     } else if (!strcmp(value, PCMK__CONTROLD_CMD_NODES)) {
         set_nodes_data(&reply_data, msg_data);
 
+    } else if (!strcmp(value, CRM_OP_UPDATE_FEATURE_SET)) {
+        reply_data.reply_type = pcmk_controld_replay_update_feature_set;
     } else {
         pcmk__info("Unrecognizable message from controller: unknown command "
                    "'%s'",
@@ -710,4 +713,28 @@ create_hello_message(const char *uuid, const char *client_name,
 
     pcmk__trace("Created hello message from %s (UUID %s)", client_name, uuid);
     return hello;
+}
+/*!
+ * \brief Send a "update feature_set" controller operation
+ *
+ * \param[in,out] api     Controller connection
+ * \param[in]     nodeid  ID of node to get info for (or 0 for local node)
+ *
+ * \return Standard Pacemaker return code
+ * \note Event callback will get a reply of type pcmk_controld_reply_info.
+ */
+int
+pcmk_controld_api_update_feature_set(pcmk_ipc_api_t *api, const char *node_name)
+{
+    xmlNode *request = NULL;
+    int rc = pcmk_rc_ok;
+
+    request = create_controller_request(api, CRM_OP_UPDATE_FEATURE_SET, node_name, NULL);
+    if (request == NULL) {
+        return EINVAL;
+    }
+
+    rc = send_controller_request(api, request, true);
+    pcmk__xml_free(request);
+    return rc;
 }

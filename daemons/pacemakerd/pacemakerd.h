@@ -28,6 +28,8 @@ extern crm_trigger_t *startup_trigger;
 extern time_t subdaemon_check_progress;
 extern pcmk__daemon_t pacemakerd;
 extern pcmk__server_command_t pacemakerd_handlers[];
+//YAMAUCHI
+extern uint32_t global_nodeid;
 
 int find_and_track_existing_processes(void);
 gboolean init_children_processes(void *user_data);
