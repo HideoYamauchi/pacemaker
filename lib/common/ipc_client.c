@@ -752,7 +752,6 @@ pcmk__send_ipc_request(pcmk_ipc_api_t *api, const xmlNode *request)
     }
 
     // With synchronous dispatch, we dispatch any reply now
-
     if (!call_api_dispatch(api, reply)) {
         // No more messages expected
         pcmk__xml_free(reply);

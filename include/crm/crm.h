@@ -133,6 +133,7 @@ extern char *crm_system_name;
 #  define CRM_OP_REMOTE_STATE     "remote_state"
 #  define CRM_OP_RM_NODE_CACHE "rm_node_cache"
 #  define CRM_OP_MAINTENANCE_NODES  PCMK_ACTION_MAINTENANCE_NODES
+#  define CRM_OP_UPDATE_FEATURE_SET       "update_feature_set"
 
 /* Possible cluster membership states */
 #  define CRMD_JOINSTATE_DOWN           "down"

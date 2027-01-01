@@ -35,6 +35,7 @@ enum pcmk_controld_api_reply {
     pcmk_controld_reply_resource,
     pcmk_controld_reply_ping,
     pcmk_controld_reply_nodes,
+    pcmk_controld_replay_update_feature_set,
 };
 
 // Node information passed with pcmk_controld_reply_nodes
@@ -103,6 +104,7 @@ int pcmk_controld_api_refresh(pcmk_ipc_api_t *api, const char *target_node,
 int pcmk_controld_api_ping(pcmk_ipc_api_t *api, const char *node_name);
 int pcmk_controld_api_list_nodes(pcmk_ipc_api_t *api);
 unsigned int pcmk_controld_api_replies_expected(const pcmk_ipc_api_t *api);
+int pcmk_controld_api_update_feature_set(pcmk_ipc_api_t *api, const char *node_name);
 
 #ifdef __cplusplus
 }
