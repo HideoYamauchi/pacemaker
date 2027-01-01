@@ -345,6 +345,7 @@ dispatch_ipc_data(const char *buffer, pcmk_ipc_api_t *api)
     }
 
     more = call_api_dispatch(api, msg);
+pcmk__log_xml_info(msg, "#### YAMAUCHI(msg) ####:");
     pcmk__xml_free(msg);
 
     if (more) {
@@ -752,10 +753,11 @@ pcmk__send_ipc_request(pcmk_ipc_api_t *api, const xmlNode *request)
     }
 
     // With synchronous dispatch, we dispatch any reply now
-pcmk__log_xml_info(reply, "#### YAMAUCHI ####:");
+pcmk__log_xml_info(reply, "#### YAMAUCHI(replay) ####:");
     if (!call_api_dispatch(api, reply)) {
         // No more messages expected
         pcmk__xml_free(reply);
+pcmk__info("#### YAMAUCHI #### return(1)");
         return pcmk_rc_ok;
     }
 
@@ -775,6 +777,7 @@ pcmk__log_xml_info(reply, "#### YAMAUCHI ####:");
         if (rc == 0) {
             // Empty message, so nothing to dispatch
             pcmk__ipc_free_client_buffer(api->ipc);
+pcmk__info("#### YAMAUCHI #### return OK(2)");
             return pcmk_rc_ok;
         }
 
